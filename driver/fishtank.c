@@ -30,13 +30,13 @@ static DEFINE_MUTEX(tank_lock);
 
 static ssize_t fish_dev_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
-    r_info("reading fishtank", count, *ppos);
+    pr_info("read fish, %zu bytes at offset %lld\n", count, *ppos);
     return 0;
 }
 
 static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
 {
-    pr_info("writing fish tanks", count);
+    pr_info("write fish, %zu bytes\n", count);
     return 0;
 }
 static int fish_dev_open(struct inode *inode, struct file *file)
@@ -106,10 +106,15 @@ static const struct proc_ops fishtank_proc_ops = {
 static int __init fishtank_init(void)
 {
     int devRes = misc_register(&fish_dev);
+    if(devRes) {
+        pr_err("Failed to register fishtank device\n");
+        return devRes;
+    }
 
     proc_entry = proc_create(PROC_NAME, 0666, NULL, &fishtank_proc_ops);
     if(!proc_entry) {
         pr_err("Failed to create /proc/%s\n", PROC_NAME);
+        misc_deregister(&fish_dev);
         return -ENOMEM;
     }
     pr_info("Fishtank proc file created\n");
