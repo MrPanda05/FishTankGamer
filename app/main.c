@@ -32,7 +32,10 @@ int main() {
         perror("open");
         return 1;
     }
-    if (read_tank(fd, &state)) return 1;
+    if (read(fd, &state, sizeof(state)) != sizeof(state)) {
+        perror("read");
+        return -1;
+    }
     
     printf("Current tank state:\n");
     printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100, state.data.currentTemperature % 100);
