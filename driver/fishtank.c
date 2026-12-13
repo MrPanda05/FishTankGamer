@@ -1,8 +1,18 @@
 #include <linux/init.h>
 #include <linux/module.h>
 #include <linux/kernel.h>
+#include <linux/proc_fs.h>
+#include <linux/seq_file.h>
+#include <linux/fs.h>
+#include <linux/miscdevice.h>
+#include <linux/uaccess.h>
+#include <linux/mutex.h>
+#include <linux/string.h>
+#include <linux/workqueue.h>
+#include <linux/jiffies.h>
+#include <linux/random.h>
+#include <linux/wait.h>
 #include <linux/ioctl.h>
-
 
 #define PROC_NAME "fishtank"
 
