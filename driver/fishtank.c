@@ -39,12 +39,26 @@ static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t 
     pr_info("writing fish tanks", count);
     return 0;
 }
+static int fish_dev_open(struct inode *inode, struct file *file)
+{
+    pr_info("opening fish tank device\n");
+    return 0;
+}
+static int my_release(struct inode *inode, struct file *file)
+{
+    pr_info("releasing fish tank device\n");
+    return 0;
+}
 
 static const struct file_operations fish_ops = {
     .owner = THIS_MODULE,
     .read  = fish_dev_read,
     .write = fish_dev_write,
+    .open =  fish_dev_open,
+    .release = fish_dev_release,
 };
+
+
 
 static struct miscdevice fish_dev = {
     .minor = MISC_DYNAMIC_MINOR,
@@ -78,7 +92,6 @@ static ssize_t fishtank_proc_write(struct file *file, const char __user *buffer,
     pr_info("Fishtank proc file written to\n");
     return 0;
 }
-
 
 
 static const struct proc_ops fishtank_proc_ops = {
