@@ -3,19 +3,19 @@
 #include <unistd.h>
 
 typedef struct {
-    int currentTemperature, 
-    int currentAmoniaPercent, 
+    int currentTemperature;
+    int currentAmoniaPercent;
     int currentPH;
-    int currentNitratePPM, 
-    int currentOxygenPercent, 
+    int currentNitratePPM;
+    int currentOxygenPercent;
     int currentFishCount;
 } FishTankData;
 
 typedef struct {
-    int targetTemperature, 
-    int targetAmoniaPercent, 
+    int targetTemperature;
+    int targetAmoniaPercent;
     int targetPH;
-    int targetNitratePPM, 
+    int targetNitratePPM;
     int targetOxygenPercent;
 } FishTankSettings;
 
@@ -35,7 +35,7 @@ int main() {
     if (read_tank(fd, &state)) return 1;
     
     printf("Current tank state:\n");
-    printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100);
+    printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100, state.data.currentTemperature % 100);
 
     return 0;
 }
