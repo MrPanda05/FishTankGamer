@@ -41,7 +41,6 @@ typedef struct {
 } FishTankState;
 
 static FishTankState tankState = {
-    .write = 0,
     .data = {
         .currentTemperature = 2500,
         .currentAmoniaPercent = 2,
@@ -98,7 +97,6 @@ static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t 
     tankState.settings.targetOxygenPercent = newState.data.currentOxygenPercent;
     tankState.data.currentFishCount = newState.data.currentFishCount;
     mutex_unlock(&tank_lock);
-    tankState = newState;
     return size;
 }
 static int fish_dev_open(struct inode *inode, struct file *file)

@@ -1,19 +1,21 @@
+#include <fcntl.h>
 #include <stdio.h>
+#include <unistd.h>
 
 typedef struct {
-    int currentTemperature;
-    int currentAmoniaPercent;
+    int currentTemperature, 
+    int currentAmoniaPercent, 
     int currentPH;
-    int currentNitratePPM;
-    int currentOxygenPercent;
+    int currentNitratePPM, 
+    int currentOxygenPercent, 
     int currentFishCount;
 } FishTankData;
 
 typedef struct {
-    int targetTemperature;
-    int targetAmoniaPercent;
+    int targetTemperature, 
+    int targetAmoniaPercent, 
     int targetPH;
-    int targetNitratePPM;
+    int targetNitratePPM, 
     int targetOxygenPercent;
 } FishTankSettings;
 
@@ -24,6 +26,16 @@ typedef struct {
 
 
 int main() {
-    printf("Hello, user!\n");
+    FishTankState state;
+    int fd = open("/dev/fishtank", O_RDWR);
+    if (fd < 0) {
+        perror("open");
+        return 1;
+    }
+    if (read_tank(fd, &state)) return 1;
+    
+    printf("Current tank state:\n");
+    printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100);
+
     return 0;
 }
