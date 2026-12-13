@@ -16,18 +16,29 @@
 
 #define PROC_NAME "fishtank"
 
-static float targetTemperature = 25.0;
-static float targetAmoniaPercent = 0.02;
-static float targetPH = 7.0;
-static float targetNitratePPM = 20.0;
-static float targetOxygenPercent = 80.0;
+static int targetTemperature = 250;
+static int targetAmoniaPercent = 2;
+static int targetPH = 70;
+static int targetNitratePPM = 20;
+static int targetOxygenPercent = 80;
 static int fishCount = 5;
+
 
 static struct proc_dir_entry *proc_entry;
 
+static DEFINE_MUTEX(tank_lock);
+
 static int fishtank_show(struct seq_file *m, void *v)
 {
-    seq_printf(m, "Hello, Fishtank!\n");
+    seq_printf(m, "Fish tank status:\n");
+    mutex_lock(&tank_lock);
+    seq_printf(m, "Temperature: %d.%02d\n", targetTemperature / 100, targetTemperature % 100);
+    seq_printf(m, "Amonia: %d%%\n", targetAmoniaPercent);
+    seq_printf(m, "pH: %d\n", targetPH);
+    seq_printf(m, "Nitrate: %d ppm\n", targetNitratePPM);
+    seq_printf(m, "Oxygen: %d%%\n", targetOxygenPercent);
+    seq_printf(m, "Fish: %d\n", fishCount);
+    mutex_unlock(&tank_lock);
     return 0;
 }
 
@@ -55,7 +66,7 @@ static const struct proc_ops fishtank_proc_ops = {
 
 static int __init hello_init(void)
 {
-    proc_entry = proc_create(PROC_NAME, 0444, NULL, &fishtank_proc_ops);
+    proc_entry = proc_create(PROC_NAME, 0666, NULL, &fishtank_proc_ops);
     if(!proc_entry) {
         pr_err("Failed to create /proc/%s\n", PROC_NAME);
         return -ENOMEM;
