@@ -44,7 +44,7 @@ static int fish_dev_open(struct inode *inode, struct file *file)
     pr_info("opening fish tank device\n");
     return 0;
 }
-static int my_release(struct inode *inode, struct file *file)
+static int fish_dev_release(struct inode *inode, struct file *file)
 {
     pr_info("releasing fish tank device\n");
     return 0;
