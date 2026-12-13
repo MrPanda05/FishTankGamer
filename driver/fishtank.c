@@ -16,7 +16,7 @@
 
 #define PROC_NAME "fishtank"
 
-static int targetTemperature = 250;
+static int targetTemperature = 2500;//2500 = 25.00 C
 static int targetAmoniaPercent = 2;
 static int targetPH = 70;
 static int targetNitratePPM = 20;
@@ -27,6 +27,31 @@ static int fishCount = 5;
 static struct proc_dir_entry *proc_entry;
 
 static DEFINE_MUTEX(tank_lock);
+
+static ssize_t fish_dev_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
+{
+    r_info("reading fishtank", count, *ppos);
+    return 0;
+}
+
+static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
+{
+    pr_info("writing fish tanks", count);
+    return 0;
+}
+
+static const struct file_operations fish_ops = {
+    .owner = THIS_MODULE,
+    .read  = fish_dev_read,
+    .write = fish_dev_write,
+};
+
+static struct miscdevice fish_dev = {
+    .minor = MISC_DYNAMIC_MINOR,
+    .name  = "fishtank",
+    .fops  = &fish_ops,
+    .mode  = 0666,
+};
 
 static int fishtank_show(struct seq_file *m, void *v)
 {
@@ -64,8 +89,11 @@ static const struct proc_ops fishtank_proc_ops = {
     .proc_release = single_release,
 };
 
-static int __init hello_init(void)
+//Initializes the module
+static int __init fishtank_init(void)
 {
+    int devRes = misc_register(&fish_dev);
+
     proc_entry = proc_create(PROC_NAME, 0666, NULL, &fishtank_proc_ops);
     if(!proc_entry) {
         pr_err("Failed to create /proc/%s\n", PROC_NAME);
@@ -74,13 +102,14 @@ static int __init hello_init(void)
     pr_info("Fishtank proc file created\n");
     return 0;
 }
-
-static void __exit hello_exit(void)
+//Finiziles the module
+static void __exit fishtank_exit(void)
 {
     pr_info("Fishtank proc file removed\n");
     proc_remove(proc_entry);
+    misc_deregister(&fish_dev);
 }
 
-module_init(hello_init);
-module_exit(hello_exit);
 MODULE_LICENSE("GPL");
+module_init(fishtank_init);
+module_exit(fishtank_exit);
