@@ -25,10 +25,16 @@ static int fishCount = 5;
 
 static struct proc_dir_entry *proc_entry;
 
+static int fishtank_show(struct seq_file *m, void *v)
+{
+    seq_printf(m, "Hello, Fishtank!\n");
+    return 0;
+}
+
 static int fishtank_proc_open(struct inode *inode, struct file *file)
 {
     pr_info("Fishtank proc file opened\n");
-    return single_open(file, NULL, NULL);
+    return single_open(file, fishtank_show, NULL);
 }
 
 static ssize_t fishtank_proc_write(struct file *file, const char __user *buffer, size_t count, loff_t *pos)
@@ -36,6 +42,7 @@ static ssize_t fishtank_proc_write(struct file *file, const char __user *buffer,
     pr_info("Fishtank proc file written to\n");
     return 0;
 }
+
 
 
 static const struct proc_ops fishtank_proc_ops = {
