@@ -13,16 +13,52 @@
 #include <linux/random.h>
 #include <linux/wait.h>
 #include <linux/ioctl.h>
+#include <linux/types.h>
 
 #define PROC_NAME "fishtank"
 
-static int targetTemperature = 2500;//2500 = 25.00 C
-static int targetAmoniaPercent = 2;
-static int targetPH = 70;
-static int targetNitratePPM = 20;
-static int targetOxygenPercent = 80;
-static int fishCount = 5;
 
+typedef struct {
+    int currentTemperature;
+    int currentAmoniaPercent;
+    int currentPH;
+    int currentNitratePPM;
+    int currentOxygenPercent;
+    int currentFishCount;
+} FishTankData;
+
+typedef struct {
+    int targetTemperature;
+    int targetAmoniaPercent;
+    int targetPH;
+    int targetNitratePPM;
+    int targetOxygenPercent;
+} FishTankSettings;
+
+typedef struct {
+    int write; //if 0, data will be filled with what tank read, will also get current settings, if 1, data will be written into settinmgs and tank will be updated
+    FishTankData data;
+    FishTankSettings settings;
+} FishTankState;
+
+static FishTankState tankState = {
+    .write = 0,
+    .data = {
+        .currentTemperature = 2500,
+        .currentAmoniaPercent = 2,
+        .currentPH = 70,
+        .currentNitratePPM = 20,
+        .currentOxygenPercent = 80,
+        .currentFishCount = 5
+    },
+    .settings = {
+        .targetTemperature = 2500,
+        .targetAmoniaPercent = 2,
+        .targetPH = 70,
+        .targetNitratePPM = 20,
+        .targetOxygenPercent = 80
+    }
+};
 
 static struct proc_dir_entry *proc_entry;
 
@@ -31,13 +67,46 @@ static DEFINE_MUTEX(tank_lock);
 static ssize_t fish_dev_read(struct file *file, char __user *buf, size_t count, loff_t *ppos)
 {
     pr_info("read fish, %zu bytes at offset %lld\n", count, *ppos);
-    return 0;
+    int size = sizeof(FishTankState);
+    FishTankState copyState;
+    if(count < size) return -EINVAL;
+
+    mutex_lock(&tank_lock);
+    copyState = tankState;
+    mutex_unlock(&tank_lock);
+
+    if (copy_to_user(buf, &copyState, size))
+        return -EFAULT;
+    return size;
 }
 
 static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
 {
     pr_info("write fish, %zu bytes\n", count);
-    return 0;
+    FishTankState newState;
+    int size = sizeof(FishTankState);
+    if (count != size)
+        return -EINVAL;
+    if (copy_from_user(&newState, buf, size))
+        return -EFAULT;
+    
+    if(newState.write) {
+        //Data that user provided, so that the tank can update itself as time goes by
+        mutex_lock(&tank_lock);
+        tankState.settings.targetTemperature = newState.data.currentTemperature;
+        tankState.settings.targetAmoniaPercent = newState.data.currentAmoniaPercent;
+        tankState.settings.targetPH = newState.data.currentPH;
+        tankState.settings.targetNitratePPM = newState.data.currentNitratePPM;
+        tankState.settings.targetOxygenPercent = newState.data.currentOxygenPercent;
+        mutex_unlock(&tank_lock);
+    } else {
+        //Read from tank and fill newState.data with current settings
+        mutex_lock(&tank_lock);
+        //tankState.data = newState.data;
+        mutex_unlock(&tank_lock);
+    }
+    tankState = newState;
+    return size;
 }
 static int fish_dev_open(struct inode *inode, struct file *file)
 {
@@ -71,12 +140,12 @@ static int fishtank_show(struct seq_file *m, void *v)
 {
     seq_printf(m, "Fish tank status:\n");
     mutex_lock(&tank_lock);
-    seq_printf(m, "Temperature: %d.%02d\n", targetTemperature / 100, targetTemperature % 100);
-    seq_printf(m, "Amonia: %d%%\n", targetAmoniaPercent);
-    seq_printf(m, "pH: %d\n", targetPH);
-    seq_printf(m, "Nitrate: %d ppm\n", targetNitratePPM);
-    seq_printf(m, "Oxygen: %d%%\n", targetOxygenPercent);
-    seq_printf(m, "Fish: %d\n", fishCount);
+    seq_printf(m, "Temperature: %d.%02d\n", tankState.settings.targetTemperature / 100, tankState.settings.targetTemperature % 100);
+    seq_printf(m, "Amonia: %d%%\n", tankState.settings.targetAmoniaPercent);
+    seq_printf(m, "pH: %d\n", tankState.settings.targetPH);
+    seq_printf(m, "Nitrate: %d ppm\n", tankState.settings.targetNitratePPM);
+    seq_printf(m, "Oxygen: %d%%\n", tankState.settings.targetOxygenPercent);
+    seq_printf(m, "Fish: %d\n", tankState.settings.fishCount);
     mutex_unlock(&tank_lock);
     return 0;
 }
