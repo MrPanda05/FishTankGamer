@@ -32,13 +32,22 @@ int main() {
         perror("open");
         return 1;
     }
+    //Simple read, get current data of device
     if (read(fd, &state, sizeof(state)) != sizeof(state)) {
         perror("read");
         return -1;
     }
-    
     printf("Current tank state:\n");
     printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100, state.data.currentTemperature % 100);
+
+    //Simple write, update the device with new data
+
+    state.data.currentTemperature   = 2600;
+
+    if (write(fd, &state, sizeof(state)) != sizeof(state)) {
+        perror("write");
+        return 1;
+    }
 
     return 0;
 }
