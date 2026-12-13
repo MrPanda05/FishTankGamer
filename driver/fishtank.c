@@ -145,7 +145,7 @@ static int fishtank_show(struct seq_file *m, void *v)
     seq_printf(m, "pH: %d\n", tankState.settings.targetPH);
     seq_printf(m, "Nitrate: %d ppm\n", tankState.settings.targetNitratePPM);
     seq_printf(m, "Oxygen: %d%%\n", tankState.settings.targetOxygenPercent);
-    seq_printf(m, "Fish: %d\n", tankState.settings.fishCount);
+    seq_printf(m, "Fish: %d\n", tankState.data.currentFishCount);
     mutex_unlock(&tank_lock);
     return 0;
 }
