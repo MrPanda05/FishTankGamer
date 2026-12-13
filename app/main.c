@@ -18,7 +18,6 @@ typedef struct {
 } FishTankSettings;
 
 typedef struct {
-    int write; //if 0, data will be filled with what tank read, will also get current settings, if 1, data will be written into settinmgs and tank will be updated
     FishTankData data;
     FishTankSettings settings;
 } FishTankState;

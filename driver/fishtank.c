@@ -36,7 +36,6 @@ typedef struct {
 } FishTankSettings;
 
 typedef struct {
-    int write; //if 0, data will be filled with what tank read, will also get current settings, if 1, data will be written into settinmgs and tank will be updated
     FishTankData data;
     FishTankSettings settings;
 } FishTankState;
@@ -90,21 +89,15 @@ static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t 
     if (copy_from_user(&newState, buf, size))
         return -EFAULT;
     
-    if(newState.write) {
-        //Data that user provided, so that the tank can update itself as time goes by
-        mutex_lock(&tank_lock);
-        tankState.settings.targetTemperature = newState.data.currentTemperature;
-        tankState.settings.targetAmoniaPercent = newState.data.currentAmoniaPercent;
-        tankState.settings.targetPH = newState.data.currentPH;
-        tankState.settings.targetNitratePPM = newState.data.currentNitratePPM;
-        tankState.settings.targetOxygenPercent = newState.data.currentOxygenPercent;
-        mutex_unlock(&tank_lock);
-    } else {
-        //Read from tank and fill newState.data with current settings
-        mutex_lock(&tank_lock);
-        //tankState.data = newState.data;
-        mutex_unlock(&tank_lock);
-    }
+    //Data that user provided, so that the tank can update itself as time goes by
+    mutex_lock(&tank_lock);
+    tankState.settings.targetTemperature = newState.data.currentTemperature;
+    tankState.settings.targetAmoniaPercent = newState.data.currentAmoniaPercent;
+    tankState.settings.targetPH = newState.data.currentPH;
+    tankState.settings.targetNitratePPM = newState.data.currentNitratePPM;
+    tankState.settings.targetOxygenPercent = newState.data.currentOxygenPercent;
+    tankState.data.currentFishCount = newState.data.currentFishCount;
+    mutex_unlock(&tank_lock);
     tankState = newState;
     return size;
 }
