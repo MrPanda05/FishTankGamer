@@ -216,9 +216,9 @@ static void randomizeStats(void)
 
 }
 
-static void steerToDesiredRange(int* current, int target, int step, int variation, int max, int min)
+static void steerToDesiredRange(int* currentValue, int target, int step, int variation, int max, int min)
 {
-    int value = *current;
+    int value = *currentValue;
     if(value > target + variation){
         value -= step;
     } else if(value < target - variation){
@@ -229,7 +229,7 @@ static void steerToDesiredRange(int* current, int target, int step, int variatio
     } else if(value < min && min != -1){
         value = min;
     }
-    *current = value;
+    *currentValue = value;
 }
 
 static void processFish(void)
