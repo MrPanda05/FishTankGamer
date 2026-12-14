@@ -15,7 +15,6 @@
 #include <linux/ioctl.h>
 #include <linux/types.h>
 #include "fishtank.h"
-#include <sys/ioctl.h>
 
 #define PROC_NAME "fishtank"
 
@@ -55,9 +54,7 @@ static ssize_t fish_dev_read(struct file *file, char __user *buf, size_t count, 
     copyState = tankState;
     mutex_unlock(&tank_lock);
 
-    if (copy_to_user(buf, &copyState, size))
-        return -EFAULT;
-    return size;
+    return simple_read_from_buffer(buf, count, ppos, &copyState, size);
 }
 
 static ssize_t fish_dev_write(struct file *file, const char __user *buf, size_t count, loff_t *ppos)
@@ -106,6 +103,8 @@ static long fish_dev_ioctl(struct file *file, unsigned int cmd, unsigned long ar
             }
             mutex_unlock(&tank_lock);
             return 0;
+        default:
+            return -ENOTTY;
     }
 }
 
