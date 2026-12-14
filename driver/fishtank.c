@@ -235,7 +235,7 @@ static const struct proc_ops fishtank_proc_ops = {
     .proc_release = single_release,
 };
 
-static void randomizeStats(void)
+static void randomize_stats(void)
 {
     int targetTemp = (int)get_random_u32_inclusive(15, 35);
     int targetAmonia = 0;
@@ -266,9 +266,9 @@ static void randomizeStats(void)
 
 }
 
-static void steerToDesiredRange(int* currentValue, int target, int step, int variation, int max, int min)
+static void steer_to_desired_range(int* current_value, int target, int step, int variation, int max, int min)
 {
-    int value = *currentValue;
+    int value = *current_value;
     if(value > target + variation){
         value -= step;
     } else if(value < target - variation){
@@ -279,10 +279,10 @@ static void steerToDesiredRange(int* currentValue, int target, int step, int var
     } else if(value < min && min != -1){
         value = min;
     }
-    *currentValue = value;
+    *current_value = value;
 }
 
-static void processFish(void)
+static void process_fish(void)
 {
     if(tankState.data.currentFishCount <= 0) return;
     tankState.data.currentAmoniaPercent += tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
@@ -293,13 +293,13 @@ static void fishtank_tick(struct work_struct *work)
 {
     mutex_lock(&tank_lock);
 
-    processFish();
+    process_fish();
 
-    steerToDesiredRange(&tankState.data.currentTemperature,   tankState.settings.targetTemperature,   20, 20, 5000, 0);
-    steerToDesiredRange(&tankState.data.currentNitratePPM,    tankState.settings.targetNitratePPM,     3,  0,  500, 0);
-    steerToDesiredRange(&tankState.data.currentPH,            tankState.settings.targetPH,             1,  0,  140, 0);
-    steerToDesiredRange(&tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent,  5,  0,  100, 0);
-    steerToDesiredRange(&tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent,  2,  0,  100, 0);
+    steer_to_desired_range(&tankState.data.currentTemperature,   tankState.settings.targetTemperature,   20, 20, 5000, 0);
+    steer_to_desired_range(&tankState.data.currentNitratePPM,    tankState.settings.targetNitratePPM,     3,  0,  500, 0);
+    steer_to_desired_range(&tankState.data.currentPH,            tankState.settings.targetPH,             1,  0,  140, 0);
+    steer_to_desired_range(&tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent,  5,  0,  100, 0);
+    steer_to_desired_range(&tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent,  2,  0,  100, 0);
 
     mutex_unlock(&tank_lock);
 
@@ -324,7 +324,7 @@ static int __init fishtank_init(void)
         return -ENOMEM;
     }
     pr_info("Fishtank proc file created\n");
-    randomizeStats();
+    randomize_stats();
     INIT_DELAYED_WORK(&tick_work, fishtank_tick);
     schedule_delayed_work(&tick_work, msecs_to_jiffies(1000));
     return 0;
