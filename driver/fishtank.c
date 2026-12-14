@@ -131,12 +131,12 @@ static int fishtank_show(struct seq_file *m, void *v)
 {
     seq_printf(m, "Fish tank status:\n");
     mutex_lock(&tank_lock);
-    seq_printf(m, "Temperature: %d.%02d\n", tankState.settings.targetTemperature / 100, tankState.settings.targetTemperature % 100);
-    seq_printf(m, "Amonia: %d%%\n", tankState.settings.targetAmoniaPercent);
-    seq_printf(m, "pH: %d\n", tankState.settings.targetPH);
-    seq_printf(m, "Nitrate: %d ppm\n", tankState.settings.targetNitratePPM);
-    seq_printf(m, "Oxygen: %d%%\n", tankState.settings.targetOxygenPercent);
-    seq_printf(m, "Fish: %d\n", tankState.data.currentFishCount);
+    seq_printf(m, "CurrentTemperature: %d.%02d\n | Target: %d.%02d\n", tankState.data.currentTemperature / 100, tankState.data.currentTemperature % 100, tankState.settings.targetTemperature / 100, tankState.settings.targetTemperature % 100);
+    seq_printf(m, "Current Amonia: %d%%\n | Target: %d%%\n", tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent);
+    seq_printf(m, "Current pH: %d\n | Target: %d\n", tankState.data.currentPH, tankState.settings.targetPH);
+    seq_printf(m, "Current Nitrate: %d ppm\n | Target: %d ppm\n", tankState.data.currentNitratePPM, tankState.settings.targetNitratePPM);
+    seq_printf(m, "Current Oxygen: %d%%\n | Target: %d%%\n", tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent);
+    seq_printf(m, "Current Fish Count: %d\n", tankState.data.currentFishCount);
     mutex_unlock(&tank_lock);
     return 0;
 }
