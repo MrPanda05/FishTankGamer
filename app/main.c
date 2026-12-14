@@ -1,39 +1,21 @@
 #include <fcntl.h>
 #include <stdio.h>
 #include <unistd.h>
+#include "./driver/fishtank.h"
 
-typedef struct {
-    int currentTemperature;
-    int currentAmoniaPercent;
-    int currentPH;
-    int currentNitratePPM;
-    int currentOxygenPercent;
-    int currentFishCount;
-} FishTankData;
-
-typedef struct {
-    int targetTemperature;
-    int targetAmoniaPercent;
-    int targetPH;
-    int targetNitratePPM;
-    int targetOxygenPercent;
-} FishTankSettings;
-
-typedef struct {
-    FishTankData data;
-    FishTankSettings settings;
-} FishTankState;
 
 
 int main() {
     FishTankState state;
+    int size = sizeof(FishTankState);
+    //Using read() and write() from "/dev/fishtank" to use the driver
     int fd = open("/dev/fishtank", O_RDWR);
     if (fd < 0) {
         perror("open");
         return 1;
     }
     //Simple read, get current data of device
-    if (read(fd, &state, sizeof(state)) != sizeof(state)) {
+    if (read(fd, &state, size) != size) {
         perror("read");
         return -1;
     }
@@ -41,13 +23,19 @@ int main() {
     printf("Temperature: %d.%02d\n", state.data.currentTemperature / 100, state.data.currentTemperature % 100);
 
     //Simple write, update the device with new data
-
+    
     state.data.currentTemperature   = 2600;
-
-    if (write(fd, &state, sizeof(state)) != sizeof(state)) {
+    if (write(fd, &state, size) != size) {
         perror("write");
         return 1;
     }
-
+    //Using ioctl to communicate with the device
+    FishTankState stateIOT;
+    if (ioctl(fd, FISH_GET_STATE, &stateIOT) < 0){
+        perror("FISH_GET_STATE");
+    }
+    printf("Current tank state using ioctl:\n");
+    printf("Temperature: %d.%02d\n", stateIOT.data.currentTemperature / 100, stateIOT.data.currentTemperature % 100);
+    close(fd);
     return 0;
 }

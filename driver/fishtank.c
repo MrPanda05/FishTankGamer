@@ -14,31 +14,12 @@
 #include <linux/wait.h>
 #include <linux/ioctl.h>
 #include <linux/types.h>
+#include "fishtank.h"
 
 #define PROC_NAME "fishtank"
 
 
-typedef struct {
-    int currentTemperature;
-    int currentAmoniaPercent;
-    int currentPH;
-    int currentNitratePPM;
-    int currentOxygenPercent;
-    int currentFishCount;
-} FishTankData;
 
-typedef struct {
-    int targetTemperature;
-    int targetAmoniaPercent;
-    int targetPH;
-    int targetNitratePPM;
-    int targetOxygenPercent;
-} FishTankSettings;
-
-typedef struct {
-    FishTankData data;
-    FishTankSettings settings;
-} FishTankState;
 
 static FishTankState tankState = {
     .data = {
@@ -110,12 +91,30 @@ static int fish_dev_release(struct inode *inode, struct file *file)
     return 0;
 }
 
+static long fish_dev_ioctl(struct file *file, unsigned int cmd, unsigned long arg) 
+{
+    FishTankData data;
+    int size = sizeof(FishTankState);
+    switch(cmd)
+    {
+        case FISH_GET_STATE:
+            mutex_lock(&tank_lock);
+            if (copy_to_user((FishTankState __user *)arg, &tankState, size)) {
+                mutex_unlock(&tank_lock);
+                return -EFAULT;
+            }
+            mutex_unlock(&tank_lock);
+            return 0;
+    }
+}
+
 static const struct file_operations fish_ops = {
     .owner = THIS_MODULE,
     .read  = fish_dev_read,
     .write = fish_dev_write,
     .open =  fish_dev_open,
     .release = fish_dev_release,
+    .unlocked_ioctl = fish_dev_ioctl,
 };
 
 
