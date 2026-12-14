@@ -103,6 +103,18 @@ static long fish_dev_ioctl(struct file *file, unsigned int cmd, unsigned long ar
             }
             mutex_unlock(&tank_lock);
             return 0;
+        case FISH_SET_TARGET:
+            mutex_lock(&tank_lock);
+            if (copy_from_user(&data, (FishTankData __user *)arg, size)) {
+                tankState.settings.targetTemperature = data.currentTemperature;
+                tankState.settings.targetAmoniaPercent = data.currentAmoniaPercent;
+                tankState.settings.targetPH = data.currentPH;
+                tankState.settings.targetNitratePPM = data.currentNitratePPM;
+                tankState.settings.targetOxygenPercent = data.currentOxygenPercent;
+                mutex_unlock(&tank_lock);
+                return -EFAULT;
+            }
+            mutex_unlock(&tank_lock);
         default:
             return -ENOTTY;
     }

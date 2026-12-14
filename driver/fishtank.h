@@ -28,6 +28,6 @@ typedef struct {
 
 #define FISH_IOC_MAGIC    'F'
 #define FISH_GET_STATE    _IOR(FISH_IOC_MAGIC, 1, FishTankState)
-#define FISH_SET_SETTINGS _IOW(FISH_IOC_MAGIC, 2, FishTankSettings)
+#define FISH_SET_TARGET _IOW(FISH_IOC_MAGIC, 2, FishTankState)
 
 #endif

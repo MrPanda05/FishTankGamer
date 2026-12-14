@@ -35,6 +35,11 @@ int main() {
     if (ioctl(fd, FISH_GET_STATE, &stateIOT) < 0){
         perror("FISH_GET_STATE");
     }
+    stateIOT.data.currentPH = 9;
+    if (ioctl(fd, FISH_SET_TARGET, &stateIOT) < 0) {
+        perror("FISH_SET_TARGET");
+    }
+    
     printf("Current tank state using ioctl:\n");
     printf("Temperature: %d.%02d\n", stateIOT.data.currentTemperature / 100, stateIOT.data.currentTemperature % 100);
     close(fd);
