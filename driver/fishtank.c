@@ -241,15 +241,13 @@ static void processFish(void)
 
 static void fishtank_tick(struct work_struct *work)
 {
-    FishTankData *data = &tankState.data;
-    FishTankSettings *settings = &tankState.settings;
     mutex_lock(&tank_lock);
     //Fish tank tries to steers to correct values
-    steerToDesiredRange(&data->currentTemperature,   settings->targetTemperature,   20, 20, 2000, 5000);
-    steerToDesiredRange(&data->currentNitratePPM,    settings->targetNitratePPM,     1,  0, 0, 500);
-    steerToDesiredRange(&data->currentPH,            settings->targetPH,             1,  0, 0, 140);
-    steerToDesiredRange(&data->currentAmoniaPercent, settings->targetAmoniaPercent,  1,  0, 0, 100);
-    steerToDesiredRange(&data->currentOxygenPercent, settings->targetOxygenPercent,  1,  0, 0, 100);
+    steerToDesiredRange(tankState.data.currentTemperature,   tankState.settings.targetTemperature,   20, 20, 2000, 5000);
+    steerToDesiredRange(tankState.data.currentNitratePPM,    tankState.settings.targetNitratePPM,     1,  0, 0, 500);
+    steerToDesiredRange(tankState.data.currentPH,            tankState.settings.targetPH,             1,  0, 0, 140);
+    steerToDesiredRange(tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent,  1,  0, 0, 100);
+    steerToDesiredRange(tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent,  1,  0, 0, 100);
     mutex_unlock(&tank_lock);
     processFish();
 
