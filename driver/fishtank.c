@@ -115,6 +115,19 @@ static long fish_dev_ioctl(struct file *file, unsigned int cmd, unsigned long ar
                 return -EFAULT;
             }
             mutex_unlock(&tank_lock);
+            return 0;
+        case FISH_ADD:
+            mutex_lock(&tank_lock);
+            tankState.data.currentFishCount++;
+            mutex_unlock(&tank_lock);
+            return 0;
+        case FISH_REMOVE:
+            mutex_lock(&tank_lock);
+            if (tankState.data.currentFishCount > 0) {
+                tankState.data.currentFishCount--;
+            }
+            mutex_unlock(&tank_lock);
+            return 0;
         default:
             return -ENOTTY;
     }

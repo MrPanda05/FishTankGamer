@@ -39,7 +39,19 @@ int main() {
     if (ioctl(fd, FISH_SET_TARGET, &stateIOT) < 0) {
         perror("FISH_SET_TARGET");
     }
-    
+    if(ioctl(fd, FISH_ADD) < 0){
+        perror("FISH_ADD");
+    }
+    if(ioctl(fd, FISH_ADD) < 0){
+        perror("FISH_ADD");
+    }
+    if(ioctl(fd, FISH_ADD) < 0){
+        perror("FISH_ADD");
+    }
+    if(ioctl(fd, FISH_REMOVE) < 0){
+        perror("FISH_REMOVE");
+    }
+
     printf("Current tank state using ioctl:\n");
     printf("Temperature: %d.%02d\n", stateIOT.data.currentTemperature / 100, stateIOT.data.currentTemperature % 100);
     close(fd);
