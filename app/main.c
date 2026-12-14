@@ -36,7 +36,7 @@ int main() {
         perror("FISH_GET_STATE");
     }
     stateIOT.data.currentPH = 9;
-    if (ioctl(fd, FISH_SET_TARGET, &stateIOT) < 0) {
+    if (ioctl(fd, FISH_SET_TARGET, &stateIOT.data) < 0) {
         perror("FISH_SET_TARGET");
     }
     if(ioctl(fd, FISH_ADD) < 0){
