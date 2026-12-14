@@ -15,12 +15,13 @@
 #include <linux/ioctl.h>
 #include <linux/types.h>
 #include "fishtank.h"
+#include <linux/random.h>
 
 #define PROC_NAME "fishtank"
 
 
 
-
+static struct delayed_work tick_work;
 static FishTankState tankState = {
     .data = {
         .currentTemperature = 2500,
@@ -184,6 +185,77 @@ static const struct proc_ops fishtank_proc_ops = {
     .proc_release = single_release,
 };
 
+static void randomizeStats()
+{
+    int targetTemp = (int)get_random_u32_inclusive(15, 35);
+    int targetAmonia = (int)get_random_u32_inclusive(0, 5);
+    int targetPH = (int)get_random_u32_inclusive(60, 80);
+    int targetNitrate = (int)get_random_u32_inclusive(0, 50);
+    int targetOxygen = (int)get_random_u32_inclusive(70, 100);
+
+    int currentTemp = (int)get_random_u32_inclusive(15, 35);
+    int currentAmonia = (int)get_random_u32_inclusive(0, 5);
+    int currentPH = (int)get_random_u32_inclusive(60, 80);
+    int currentNitrate = (int)get_random_u32_inclusive(0, 50);
+    int currentOxygen = (int)get_random_u32_inclusive(70, 100);
+    int currentFish = (int)get_random_u32_inclusive(0, 5);
+
+    mutex_lock(&tank_lock);
+    tankState.settings.targetTemperature = targetTemp * 100;
+    tankState.settings.targetAmoniaPercent = targetAmonia;
+    tankState.settings.targetPH = targetPH;
+    tankState.settings.targetNitratePPM = targetNitrate;
+    tankState.settings.targetOxygenPercent = targetOxygen;
+    tankState.data.currentTemperature = currentTemp * 100;
+    tankState.data.currentAmoniaPercent = currentAmonia;
+    tankState.data.currentPH = currentPH;
+    tankState.data.currentNitratePPM = currentNitrate;
+    tankState.data.currentOxygenPercent = currentOxygen;
+    tankState.data.currentFishCount = currentFish;
+    mutex_unlock(&tank_lock);
+
+}
+
+static void steerToDesiredRange(int* current, int target, int step, int variation, int max = -1, int min = -1)
+{
+    int value = *current;
+    if(value > target + variation){
+        value -= step;
+    } else if(value < target - variation){
+        value += step;
+    }
+    if(value > max && max != -1){
+        value = max;
+    } else if(value < min && min != -1){
+        value = min;
+    }
+    *current = value;
+}
+
+static void processFish()
+{
+    if(tankState.data.currentFishCount <= 0) return;
+    &tankState.data.currentAmoniaPercent += tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
+    &tankState.data.currentOxygenPercent -= tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
+}
+
+static void fishtank_tick(struct work_struct *work)
+{
+    mutex_lock(&tank_lock);
+    //Fish tank tries to steers to correct values
+    steerToDesiredRange(&tankState.data.currentTemperature, tankState.settings.targetTemperature, 5, 50);
+    steerToDesiredRange(&tankState.data.currentNitratePPM, tankState.settings.targetNitratePPM, 5, 50);
+    steerToDesiredRange(&tankState.data.currentPH, tankState.settings.targetPH, 5, 50, 0, 1400);
+    steerToDesiredRange(&tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent, 5, 50);
+    steerToDesiredRange(&tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent, 5, 50);
+    mutex_unlock(&tank_lock);
+    processFish();
+
+    schedule_delayed_work(&tick_work, msecs_to_jiffies(1000));
+}
+
+
+
 //Initializes the module
 static int __init fishtank_init(void)
 {
@@ -200,12 +272,16 @@ static int __init fishtank_init(void)
         return -ENOMEM;
     }
     pr_info("Fishtank proc file created\n");
+    randomizeStats();
+    INIT_DELAYED_WORK(&tick_work, fishtank_tick);
+    schedule_delayed_work(&tick_work, msecs_to_jiffies(1000));
     return 0;
 }
 //Finiziles the module
 static void __exit fishtank_exit(void)
 {
     pr_info("Fishtank proc file removed\n");
+    cancel_delayed_work_sync(&tick_work);
     proc_remove(proc_entry);
     misc_deregister(&fish_dev);
 }
