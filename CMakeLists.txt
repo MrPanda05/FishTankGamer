@@ -22,9 +22,9 @@ set(SRC_DIR ${CMAKE_CURRENT_SOURCE_DIR}/driver)
 add_custom_command(
   OUTPUT ${MOD_DIR}/fishtank.ko
   COMMAND ${CMAKE_COMMAND} -E make_directory ${MOD_DIR}
-  COMMAND ${CMAKE_COMMAND} -E copy ${SRC_DIR}/fishtank.c ${SRC_DIR}/Kbuild ${MOD_DIR}
+  COMMAND ${CMAKE_COMMAND} -E copy ${SRC_DIR}/fishtank.c ${SRC_DIR}/fishtank.h ${SRC_DIR}/Kbuild ${MOD_DIR}
   COMMAND make -C ${KDIR} M=${MOD_DIR} modules
-  DEPENDS ${SRC_DIR}/fishtank.c ${SRC_DIR}/Kbuild
+  DEPENDS ${SRC_DIR}/fishtank.c ${SRC_DIR}/fishtank.h ${SRC_DIR}/Kbuild
   VERBATIM)
 
 add_custom_target(driver ALL DEPENDS ${MOD_DIR}/fishtank.ko)
