@@ -185,7 +185,7 @@ static const struct proc_ops fishtank_proc_ops = {
     .proc_release = single_release,
 };
 
-static void randomizeStats()
+static void randomizeStats(void)
 {
     int targetTemp = (int)get_random_u32_inclusive(15, 35);
     int targetAmonia = (int)get_random_u32_inclusive(0, 5);
@@ -216,7 +216,7 @@ static void randomizeStats()
 
 }
 
-static void steerToDesiredRange(int* current, int target, int step, int variation, int max = -1, int min = -1)
+static void steerToDesiredRange(int* current, int target, int step, int variation, int max, int min)
 {
     int value = *current;
     if(value > target + variation){
@@ -232,22 +232,24 @@ static void steerToDesiredRange(int* current, int target, int step, int variatio
     *current = value;
 }
 
-static void processFish()
+static void processFish(void)
 {
     if(tankState.data.currentFishCount <= 0) return;
-    &tankState.data.currentAmoniaPercent += tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
-    &tankState.data.currentOxygenPercent -= tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
+    tankState.data.currentAmoniaPercent += tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
+    tankState.data.currentOxygenPercent -= tankState.data.currentFishCount * (int)get_random_u32_inclusive(1, 2);
 }
 
 static void fishtank_tick(struct work_struct *work)
 {
+    FishTankData *data = &tankState.data;
+    FishTankSettings *settings = &tankState.settings;
     mutex_lock(&tank_lock);
     //Fish tank tries to steers to correct values
-    steerToDesiredRange(&tankState.data.currentTemperature, tankState.settings.targetTemperature, 5, 50);
-    steerToDesiredRange(&tankState.data.currentNitratePPM, tankState.settings.targetNitratePPM, 5, 50);
-    steerToDesiredRange(&tankState.data.currentPH, tankState.settings.targetPH, 5, 50, 0, 1400);
-    steerToDesiredRange(&tankState.data.currentAmoniaPercent, tankState.settings.targetAmoniaPercent, 5, 50);
-    steerToDesiredRange(&tankState.data.currentOxygenPercent, tankState.settings.targetOxygenPercent, 5, 50);
+    steerToDesiredRange(&data->currentTemperature,   settings->targetTemperature,   20, 20, 2000, 5000);
+    steerToDesiredRange(&data->currentNitratePPM,    settings->targetNitratePPM,     1,  0, 0, 500);
+    steerToDesiredRange(&data->currentPH,            settings->targetPH,             1,  0, 0, 140);
+    steerToDesiredRange(&data->currentAmoniaPercent, settings->targetAmoniaPercent,  1,  0, 0, 100);
+    steerToDesiredRange(&data->currentOxygenPercent, settings->targetOxygenPercent,  1,  0, 0, 100);
     mutex_unlock(&tank_lock);
     processFish();
 
