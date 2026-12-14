@@ -15,6 +15,7 @@
 #include <linux/ioctl.h>
 #include <linux/types.h>
 #include "fishtank.h"
+#include <sys/ioctl.h>
 
 #define PROC_NAME "fishtank"
 
